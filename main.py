@@ -226,11 +226,13 @@ def print_grand_total(all_transactions: list[dict], file_count: int) -> None:
 def main():
     parser = argparse.ArgumentParser(description="SCB Bank Statement Code Counter")
     parser.add_argument("files", nargs="+", help="One or more PDF or image files")
-    parser.add_argument(
-        "--password", default=None, help="PDF password (applied to all files)"
-    )
+    parser.add_argument("-p", "--password", default=None, help="PDF password (applied to all files)")
+    parser.add_argument("-t", "--total", action="store_true", dest="total", help="Display only grand total")
+    parser.set_defaults(total=False)
     args = parser.parse_args()
-
+    
+    is_total = args.total
+    
     # Expand wildcards manually — needed on Windows
     expanded = []
     for pattern in args.files:
@@ -249,7 +251,7 @@ def main():
     processed = 0
 
     for file_path in expanded:
-        print(f"\n⏳ Processing: {file_path} ...", end=" ", flush=True)
+        print(f"⏳ Processing: {file_path} ...", end=" ", flush=True)
 
         try:
             text = extract_text(file_path, password=args.password)
@@ -267,7 +269,7 @@ def main():
         processed += 1
 
         # Per-file summary (only shown when processing multiple files)
-        if len(expanded) > 1:
+        if len(expanded) > 1 and not is_total:
             print_file_summary(file_path, transactions)
 
     if not all_transactions:
